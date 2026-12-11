@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>سرزمین ریاضی سوم دبستان</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0ea5e9">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="ریاضی سوم">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+    <script src="tailwind.js"></script>
+
+    <style>
+        @font-face {
+            font-family: 'VazirLocal';
+            src: url('fonts/Vazirmatn-RD-UI-FD-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'VazirLocal';
+            src: url('fonts/Vazirmatn-RD-UI-FD-Bold.ttf') format('truetype');
+            font-weight: 700 900;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        body {
+            font-family: 'VazirLocal', Tahoma, 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at top right, #e0f2fe 0%, #fef9c3 45%, #f3e8ff 100%);
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none;
+        }
+
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+            line-height: 1.05;
+            font-weight: 900;
+            margin: 0 4px;
+        }
+        .fraction .num {
+            padding: 0 6px 3px 6px;
+            border-bottom: 3px solid currentColor;
+            width: 100%;
+            text-align: center;
+        }
+        .fraction .den {
+            padding: 3px 6px 0 6px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .kid-btn {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+        }
+        .kid-btn:active {
+            transform: translateY(3px) scale(0.97);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.84); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: gentleShake 0.45s ease-in-out;
+        }
+
+        @keyframes starBounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.22) rotate(12deg); }
+        }
+        .star-bounce {
+            animation: starBounce 0.6s ease-in-out;
+        }
+
+        .svg-slice {
+            cursor: pointer;
+            transition: fill 0.25s ease;
+        }
+        .svg-slice:hover {
+            filter: brightness(0.94);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-5 text-slate-900">
+
+    <header class="w-full max-w-4xl bg-white rounded-3xl shadow-md border-4 border-sky-400 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+            <button id="btn-home" onclick="goHome()" class="hidden kid-btn bg-amber-400 hover:bg-amber-500 text-slate-900 font-black px-3.5 py-2 rounded-2xl border-b-4 border-amber-600 text-xs sm:text-sm flex items-center gap-1.5">
+                <span>🏠</span>
+                <span>منوی ایستگاه‌ها</span>
+            </button>
+            <div id="app-logo" class="flex items-center gap-2">
+                <span class="text-2xl sm:text-3xl">🚀</span>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black text-sky-700 leading-tight">سرزمین ریاضی سوم دبستان</h1>
+                    <p class="text-[11px] sm:text-xs font-bold text-slate-500">تمرین و بازی فصل‌های ۱، ۲ و ۳</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3.5 py-1.5 flex items-center gap-1.5 shadow-inner">
+                <span id="header-star-icon" class="text-xl sm:text-2xl">⭐</span>
+                <span class="text-xs sm:text-sm font-bold text-amber-900">ستاره‌های من:</span>
+                <span id="total-stars-count" class="text-lg sm:text-xl font-black text-amber-700">۰</span>
+            </div>
+
+            <button id="btn-sound" onclick="toggleSound()" title="قطع و وصل صدا" class="kid-btn bg-purple-100 hover:bg-purple-200 border-2 border-purple-400 text-purple-900 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-lg sm:text-xl">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <main class="w-full max-w-4xl my-3 flex-grow flex flex-col justify-center">
+
+        <!-- منوی اصلی -->
+        <section id="home-screen" class="space-y-4 animate-pop">
+            <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border-4 border-purple-400 shadow-md text-center">
+                <h2 class="text-lg sm:text-2xl font-black text-purple-800">
+                    سلام قهرمان ریاضی! 👋 روی یکی از ایستگاه‌ها بزن و بازی رو شروع کن:
+                </h2>
+                <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">
+                    در هر ایستگاه ۵ سؤال جذاب هست. با هر جواب درست یک ستاره طلایی می‌گیری!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <button onclick="startStation(1)" class="kid-btn text-right bg-gradient-to-br from-orange-400 to-amber-500 text-white rounded-3xl p-5 border-b-8 border-orange-700 shadow-lg flex flex-col justify-between">
+                    <div class="flex items-start justify-between w-full">
+                        <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">فصل ۱ و ۲</span>
+                        <span class="text-3xl sm:text-4xl bg-white/20 p-2 rounded-2xl">📏</span>
+                    </div>
+                    <div class="my-3">
+                        <h3 class="text-lg sm:text-xl font-black">ایستگاه ۱: عددها و واحدهای اندازه‌گیری</h3>
+                        <p class="text-xs sm:text-sm font-bold text-orange-50 mt-1">
+                            جدول ارزش مکانی (یکی تا هزارتایی)، ساعت و دقیقه، متر، سانتی‌متر و کیلوگرم
+                        </p>
+                    </div>
+                    <div class="w-full flex items-center justify-between pt-2 border-t border-white/25 text-xs sm:text-sm font-black">
+                        <span>امتیاز این ایستگاه: <span id="st-best-1">۰</span> از ۵ ⭐</span>
+                        <span class="bg-white text-orange-700 px-3 py-1 rounded-xl">شروع بازی ◀</span>
+                    </div>
+                </button>
+
+                <button onclick="startStation(2)" class="kid-btn text-right bg-gradient-to-br from-sky-500 to-cyan-600 text-white rounded-3xl p-5 border-b-8 border-sky-800 shadow-lg flex flex-col justify-between">
+                    <div class="flex items-start justify-between w-full">
+                        <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">فصل ۳</span>
+                        <span class="text-3xl sm:text-4xl bg-white/20 p-2 rounded-2xl">🎨</span>
+                    </div>
+                    <div class="my-3">
+                        <h3 class="text-lg sm:text-xl font-black">ایستگاه ۲: رنگ‌آمیزی کسر و واحد کامل</h3>
+                        <p class="text-xs sm:text-sm font-bold text-sky-50 mt-1">
+                            رنگ کردن شکل‌ها مطابق کسر، شناخت واحد کامل (۱ = ۴/۴) و عددهای مخلوط
+                        </p>
+                    </div>
+                    <div class="w-full flex items-center justify-between pt-2 border-t border-white/25 text-xs sm:text-sm font-black">
+                        <span>امتیاز این ایستگاه: <span id="st-best-2">۰</span> از ۵ ⭐</span>
+                        <span class="bg-white text-sky-700 px-3 py-1 rounded-xl">شروع بازی ◀</span>
+                    </div>
+                </button>
+
+                <button onclick="startStation(3)" class="kid-btn text-right bg-gradient-to-br from-emerald-500 to-green-600 text-white rounded-3xl p-5 border-b-8 border-emerald-800 shadow-lg flex flex-col justify-between">
+                    <div class="flex items-start justify-between w-full">
+                        <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">فصل ۳</span>
+                        <span class="text-3xl sm:text-4xl bg-white/20 p-2 rounded-2xl">🧩</span>
+                    </div>
+                    <div class="my-3">
+                        <h3 class="text-lg sm:text-xl font-black">ایستگاه ۳: ساختن کسرهای مساوی</h3>
+                        <p class="text-xs sm:text-sm font-bold text-emerald-50 mt-1">
+                            دو شکل هم‌اندازه را به یک اندازه رنگ کن تا کسرهای مساوی مثل ۳/۷ = ۶/۱۴ بسازی!
+                        </p>
+                    </div>
+                    <div class="w-full flex items-center justify-between pt-2 border-t border-white/25 text-xs sm:text-sm font-black">
+                        <span>امتیاز این ایستگاه: <span id="st-best-3">۰</span> از ۵ ⭐</span>
+                        <span class="bg-white text-emerald-700 px-3 py-1 rounded-xl">شروع بازی ◀</span>
+                    </div>
+                </button>
+
+                <button onclick="startStation(4)" class="kid-btn text-right bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white rounded-3xl p-5 border-b-8 border-purple-800 shadow-lg flex flex-col justify-between">
+                    <div class="flex items-start justify-between w-full">
+                        <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">فصل ۳</span>
+                        <span class="text-3xl sm:text-4xl bg-white/20 p-2 rounded-2xl">⚖️</span>
+                    </div>
+                    <div class="my-3">
+                        <h3 class="text-lg sm:text-xl font-black">ایستگاه ۴: مقایسه کسرها و واحدها</h3>
+                        <p class="text-xs sm:text-sm font-bold text-purple-50 mt-1">
+                            مقایسه کسرهای هم‌مخرج، هم‌صورت، واحد کامل (۱) و عددهای مخلوط با علامت &lt; ، = ، &gt;
+                        </p>
+                    </div>
+                    <div class="w-full flex items-center justify-between pt-2 border-t border-white/25 text-xs sm:text-sm font-black">
+                        <span>امتیاز این ایستگاه: <span id="st-best-4">۰</span> از ۵ ⭐</span>
+                        <span class="bg-white text-purple-700 px-3 py-1 rounded-xl">شروع بازی ◀</span>
+                    </div>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- صفحه بازی -->
+        <section id="play-screen" class="hidden space-y-3 animate-pop">
+
+            <div class="bg-white rounded-3xl p-3 sm:p-4 border-4 border-amber-400 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span id="station-badge" class="bg-sky-600 text-white text-xs sm:text-sm font-black px-3.5 py-1 rounded-full">
+                        ایستگاه ۱
+                    </span>
+                    <span class="text-xs sm:text-sm font-black text-slate-700">
+                        سؤال <span id="q-current-num">۱</span> از <span id="q-total-num">۵</span>
+                    </span>
+                </div>
+
+                <div id="progress-dots" class="flex items-center gap-2"></div>
+
+                <div class="text-xs sm:text-sm font-black text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                    امتیاز این مرحله: <span id="station-score-live">۰</span> ⭐
+                </div>
+            </div>
+
+            <div id="question-card" class="bg-white rounded-3xl p-4 sm:p-6 border-4 border-sky-300 shadow-lg space-y-4">
+
+                <div id="question-prompt" class="text-base sm:text-xl md:text-2xl font-black text-slate-800 text-center leading-relaxed bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-3.5 sm:p-4"></div>
+
+                <div id="question-workspace" class="flex flex-col items-center justify-center min-h-[210px]"></div>
+
+                <div id="feedback-box" class="hidden rounded-2xl p-3.5 sm:p-4 text-center font-bold text-sm sm:text-base animate-pop"></div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button id="btn-check-answer" onclick="checkCurrentAnswer()" class="kid-btn bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base sm:text-lg px-7 py-3 rounded-2xl border-b-4 border-emerald-700 shadow-md flex items-center gap-2">
+                        <span>بررسی پاسخ من</span>
+                        <span>✅</span>
+                    </button>
+
+                    <button id="btn-next-question" onclick="loadNextQuestion()" class="hidden kid-btn bg-sky-500 hover:bg-sky-600 text-white font-black text-base sm:text-lg px-7 py-3 rounded-2xl border-b-4 border-sky-700 shadow-md flex items-center gap-2 animate-pop">
+                        <span>سؤال بعدی</span>
+                        <span>◀</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- کارنامه -->
+        <section id="report-screen" class="hidden bg-white rounded-3xl p-5 sm:p-8 border-4 border-amber-400 shadow-xl text-center space-y-5 animate-pop">
+            <div class="inline-block bg-amber-100 text-amber-900 border-2 border-amber-400 text-xs sm:text-sm font-black px-4 py-1.5 rounded-full">
+                🏆 کارنامه پایان تمرین • ریاضی سوم دبستان
+            </div>
+
+            <div id="report-trophy" class="text-6xl sm:text-7xl">🥇</div>
+
+            <div>
+                <h2 id="report-title" class="text-2xl sm:text-3xl font-black text-purple-800">
+                    آفرین قهرمان! ایستگاه را با موفقیت تمام کردی!
+                </h2>
+                <p id="report-station-name" class="text-sm sm:text-base font-bold text-slate-600 mt-1"></p>
+            </div>
+
+            <div id="report-stars-row" class="flex items-center justify-center gap-2 sm:gap-3 text-4xl sm:text-5xl py-2"></div>
+
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 max-w-md mx-auto space-y-1">
+                <p class="text-base sm:text-lg font-black text-sky-900">
+                    امتیاز کسب‌شده: <span id="report-score-text" class="text-2xl text-emerald-600">۰</span> از ۵ ستاره
+                </p>
+                <p id="report-message" class="text-xs sm:text-sm font-bold text-slate-700">
+                    عالی بود! می‌توانی از این صفحه عکس (اسکرین‌شات) بگیری و برای معلمت بفرستی.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button onclick="restartCurrentStation()" class="kid-btn bg-orange-500 hover:bg-orange-600 text-white font-black px-6 py-3 rounded-2xl border-b-4 border-orange-700 shadow-md text-sm sm:text-base">
+                    🔄 تمرین دوباره با سؤال‌های جدید
+                </button>
+                <button onclick="goHome()" class="kid-btn bg-purple-600 hover:bg-purple-700 text-white font-black px-6 py-3 rounded-2xl border-b-4 border-purple-800 shadow-md text-sm sm:text-base">
+                    🏠 منوی ایستگاه‌ها
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="w-full max-w-4xl text-center text-xs font-bold text-slate-500 py-1">
+        طراحی‌شده برای تمرین شاد و تعاملی دانش‌آموزان پایه سوم دبستان • فصل‌های ۱، ۲ و ۳ ریاضی
+    </footer>
+
+    <script>
+        
+        // ========== صدا ==========
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playTone(freq, type, duration, delay = 0, volume = 0.14) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration + 0.02);
+            } catch (e) {}
+        }
+
+        function playPopSound() { playTone(520, 'sine', 0.09, 0, 0.1); }
+
+        function playSuccessSound() {
+            playTone(523.25, 'triangle', 0.14, 0, 0.16);
+            playTone(659.25, 'triangle', 0.14, 0.11, 0.16);
+            playTone(783.99, 'triangle', 0.14, 0.22, 0.16);
+            playTone(1046.50, 'triangle', 0.32, 0.33, 0.18);
+        }
+
+        function playTryAgainSound() {
+            playTone(330, 'sine', 0.18, 0, 0.12);
+            playTone(293.66, 'sine', 0.24, 0.16, 0.12);
+        }
+
+        function playVictoryFanfare() {
+            playTone(523.25, 'triangle', 0.15, 0, 0.16);
+            playTone(659.25, 'triangle', 0.15, 0.14, 0.16);
+            playTone(783.99, 'triangle', 0.15, 0.28, 0.16);
+            playTone(1046.50, 'triangle', 0.4, 0.42, 0.2);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playPopSound();
+        }
+
+        // ========== توابع کمکی ==========
+        function toPersian(val) {
+            const digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return String(val).replace(/\d/g, d => digits[d]);
+        }
+
+        function fracHTML(num, den, colorClass = '') {
+            return `<span class="fraction ${colorClass}"><span class="num">${toPersian(num)}</span><span class="den">${toPersian(den)}</span></span>`;
+        }
+
+        function mixedHTML(whole, num, den, colorClass = '') {
+            if (whole === 0) return fracHTML(num, den, colorClass);
+            if (num === 0) return `<span class="font-black ${colorClass}">${toPersian(whole)} واحد</span>`;
+            return `<span class="font-black">${toPersian(whole)} واحد و</span> ${fracHTML(num, den, colorClass)}`;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ========== وضعیت بازی ==========
+        const gameState = {
+            currentStation: 1,
+            questions: [],
+            qIndex: 0,
+            stationScore: 0,
+            questionSolved: false,
+            firstTry: true,
+            stationBest: { 1: 0, 2: 0, 3: 0, 4: 0 },
+            selectedChoice: null,
+            paintedSlices: [],
+            placeValues: { thousands: 0, hundreds: 0, tens: 0, ones: 0 }
+        };
+
+        const stationNames = {
+            1: 'ایستگاه ۱: عددها و واحدهای اندازه‌گیری (فصل ۱ و ۲)',
+            2: 'ایستگاه ۲: ساختن کسر و واحد کامل (فصل ۳)',
+            3: 'ایستگاه ۳: ساختن کسرهای مساوی (فصل ۳)',
+            4: 'ایستگاه ۴: مقایسه کسرها و واحدها (فصل ۳)'
+        };
+
+        function updateHeaderStars() {
+            const total = gameState.stationBest[1] + gameState.stationBest[2] + gameState.stationBest[3] + gameState.stationBest[4];
+            document.getElementById('total-stars-count').textContent = toPersian(total);
+            for (let s = 1; s <= 4; s++) {
+                document.getElementById(`st-best-${s}`).textContent = toPersian(gameState.stationBest[s]);
+            }
+        }
+
+        function goHome() {
+            playPopSound();
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('play-screen').classList.add('hidden');
+            document.getElementById('report-screen').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('app-logo').classList.remove('hidden');
+            updateHeaderStars();
+        }
+
+        function startStation(stationId) {
+            playPopSound();
+            gameState.currentStation = stationId;
+            gameState.qIndex = 0;
+            gameState.stationScore = 0;
+            gameState.questions = generateQuestionsForStation(stationId);
+
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('report-screen').classList.add('hidden');
+            document.getElementById('play-screen').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+            document.getElementById('app-logo').classList.add('hidden');
+
+            document.getElementById('station-badge').textContent = `ایستگاه ${toPersian(stationId)}`;
+            document.getElementById('station-score-live').textContent = '۰';
+
+            renderCurrentQuestion();
+        }
+
+        function restartCurrentStation() {
+            startStation(gameState.currentStation);
+        }
+
+        // ========== تولید سؤال ==========
+        function generateQuestionsForStation(stationId) {
+            if (stationId === 1) return generateStation1Questions();
+            if (stationId === 2) return generateStation2Questions();
+            if (stationId === 3) return generateStation3Questions();
+            return generateStation4Questions();
+        }
+
+        // ایستگاه ۱
+        function generateStation1Questions() {
+            const questions = [];
+
+            for (let i = 0; i < 2; i++) {
+                const th = randInt(1, 5);
+                const hu = randInt(0, 6);
+                const te = randInt(1, 7);
+                const on = randInt(1, 8);
+                const fullNum = th * 1000 + hu * 100 + te * 10 + on;
+                questions.push({
+                    type: 'place-value',
+                    target: { thousands: th, hundreds: hu, tens: te, ones: on },
+                    fullNum,
+                    prompt: `عدد <span class="text-orange-600 bg-orange-100 px-3 py-0.5 rounded-xl">${toPersian(fullNum)}</span> را در جدول ارزش مکانی بساز!`,
+                    hint: `دقت کن! رقم سمت چپ (${toPersian(th)}) هزارتایی، بعدی (${toPersian(hu)}) صدتایی، بعدی (${toPersian(te)}) ده‌تایی و رقم سمت راست (${toPersian(on)}) یکی است.`
+                });
+            }
+
+            const unitPool = [
+                () => {
+                    const cm = randInt(3, 9);
+                    return {
+                        type: 'mcq',
+                        prompt: `یک مداد <span class="text-sky-700">${toPersian(cm)} سانتی‌متر</span> است. طول این مداد چند <span class="text-orange-600">میلی‌متر</span> است؟`,
+                        visual: '📏 هر ۱ سانتی‌متر = ۱۰ میلی‌متر است',
+                        options: shuffleArray([`${toPersian(cm * 10)} میلی‌متر`, `${toPersian(cm)} میلی‌متر`, `${toPersian(cm * 100)} میلی‌متر`, `${toPersian(cm + 10)} میلی‌متر`]),
+                        correct: `${toPersian(cm * 10)} میلی‌متر`,
+                        hint: `هر ۱ سانتی‌متر روی خط‌کش ۱۰ میلی‌متر است؛ پس ${toPersian(cm)} سانتی‌متر می‌شود ${toPersian(cm * 10)} میلی‌متر!`
+                    };
+                },
+                () => {
+                    const m = randInt(2, 6);
+                    return {
+                        type: 'mcq',
+                        prompt: `طول یک طناب <span class="text-emerald-700">${toPersian(m)} متر</span> است. این طناب چند <span class="text-orange-600">سانتی‌متر</span> است؟`,
+                        visual: '📐 هر ۱ متر = ۱۰۰ سانتی‌متر است',
+                        options: shuffleArray([`${toPersian(m * 100)} سانتی‌متر`, `${toPersian(m * 10)} سانتی‌متر`, `${toPersian(m * 1000)} سانتی‌متر`, `${toPersian(m + 100)} سانتی‌متر`]),
+                        correct: `${toPersian(m * 100)} سانتی‌متر`,
+                        hint: `هر ۱ متر برابر با ۱۰۰ سانتی‌متر است؛ پس ${toPersian(m)} متر برابر ${toPersian(m * 100)} سانتی‌متر می‌شود.`
+                    };
+                },
+                () => {
+                    const scenarios = [
+                        { q: 'نیم ساعت چند دقیقه است؟', ans: '۳۰ دقیقه', opts: ['۳۰ دقیقه', '۱۵ دقیقه', '۶۰ دقیقه', '۴۵ دقیقه'], hint: 'یک ساعت کامل ۶۰ دقیقه است؛ نصفِ ۶۰ دقیقه می‌شود ۳۰ دقیقه!' },
+                        { q: 'یک ربع ساعت چند دقیقه است؟', ans: '۱۵ دقیقه', opts: ['۱۵ دقیقه', '۳۰ دقیقه', '۲۰ دقیقه', '۱۰ دقیقه'], hint: 'یک ربع یعنی یک چهارم ساعت؛ یک چهارمِ ۶۰ دقیقه می‌شود ۱۵ دقیقه.' },
+                        { q: '۲ ساعت چند دقیقه است؟', ans: '۱۲۰ دقیقه', opts: ['۱۲۰ دقیقه', '۶۰ دقیقه', '۱۰۰ دقیقه', '۹۰ دقیقه'], hint: 'هر ۱ ساعت ۶۰ دقیقه است؛ ۶۰ + ۶۰ می‌شود ۱۲۰ دقیقه!' }
+                    ];
+                    const pick = scenarios[randInt(0, scenarios.length - 1)];
+                    return {
+                        type: 'mcq',
+                        prompt: `⏰ ${pick.q}`,
+                        visual: '🕒 یک ساعت کامل = ۶۰ دقیقه',
+                        options: shuffleArray(pick.opts),
+                        correct: pick.ans,
+                        hint: pick.hint
+                    };
+                },
+                () => {
+                    const kg = randInt(2, 5);
+                    return {
+                        type: 'mcq',
+                        prompt: `وزن یک هندوانه <span class="text-purple-700">${toPersian(kg)} کیلوگرم</span> است. وزن این هندوانه چند <span class="text-orange-600">گرم</span> است؟`,
+                        visual: '⚖️ هر ۱ کیلوگرم = ۱۰۰۰ گرم است',
+                        options: shuffleArray([`${toPersian(kg * 1000)} گرم`, `${toPersian(kg * 100)} گرم`, `${toPersian(kg * 10)} گرم`, `${toPersian(kg + 1000)} گرم`]),
+                        correct: `${toPersian(kg * 1000)} گرم`,
+                        hint: `هر ۱ کیلوگرم برابر با ۱۰۰۰ گرم است؛ پس ${toPersian(kg)} کیلوگرم می‌شود ${toPersian(kg * 1000)} گرم.`
+                    };
+                }
+            ];
+
+            shuffleArray(unitPool).slice(0, 3).forEach(gen => questions.push(gen()));
+            return shuffleArray(questions);
+        }
+
+        // ایستگاه ۲
+        function generateStation2Questions() {
+            const questions = [];
+
+            const shapes1 = [
+                { shape: 'rect', total: 6, target: randInt(2, 5) },
+                { shape: 'circle', total: 8, target: randInt(3, 7) }
+            ];
+            const s1 = shapes1[randInt(0, 1)];
+            questions.push({
+                type: 'paint-fraction',
+                shape: s1.shape,
+                totalSlices: s1.total,
+                targetCount: s1.target,
+                prompt: `روی شکل کلیک کن و کسر ${fracHTML(s1.target, s1.total, 'text-sky-600 text-2xl')} را رنگ کن!`,
+                hint: `مخرج ${toPersian(s1.total)} نشان می‌دهد شکل ${toPersian(s1.total)} قسمت مساوی دارد و صورت ${toPersian(s1.target)} می‌گوید باید ${toPersian(s1.target)} قسمت را رنگ کنی!`
+            });
+
+            const unitDen = [3, 4, 5, 6][randInt(0, 3)];
+            questions.push({
+                type: 'paint-fraction',
+                shape: 'circle',
+                totalSlices: unitDen,
+                targetCount: unitDen,
+                prompt: `کسر ${fracHTML(unitDen, unitDen, 'text-emerald-600 text-2xl')} را رنگ کن! (چقدر از شکل رنگ می‌شود؟)`,
+                hint: `وقتی صورت و مخرج هر دو ${toPersian(unitDen)} هستند، یعنی همه ${toPersian(unitDen)} قسمت (یک واحد کامل) باید رنگ شوند!`
+            });
+
+            const uTarget = [4, 5, 7, 8, 9][randInt(0, 4)];
+            questions.push({
+                type: 'mcq',
+                prompt: 'کدام یک از کسرهای زیر با عدد <span class="text-emerald-600 text-2xl mx-1">۱</span> (یک واحد کامل) برابر است؟',
+                visual: '💡 یادآوری: وقتی صورت و مخرج با هم برابر باشند، کسر مساوی ۱ است.',
+                options: shuffleArray([
+                    fracHTML(uTarget, uTarget),
+                    fracHTML(1, uTarget),
+                    fracHTML(uTarget - 1, uTarget),
+                    fracHTML(2, uTarget)
+                ]),
+                correctHTML: fracHTML(uTarget, uTarget),
+                hint: 'به صورت و مخرج کسرها نگاه کن! در کدام گزینه صورت و مخرج دقیقاً یک عدد هستند؟'
+            });
+
+            const hexTarget = randInt(2, 5);
+            questions.push({
+                type: 'paint-fraction',
+                shape: 'hex',
+                totalSlices: 6,
+                targetCount: hexTarget,
+                prompt: `در این شش‌ضلعی، کسر ${fracHTML(hexTarget, 6, 'text-purple-600 text-2xl')} را رنگ کن!`,
+                hint: `این شش‌ضلعی به ۶ مثلث مساوی تقسیم شده است؛ ${toPersian(hexTarget)} مثلث را رنگ کن.`
+            });
+
+            const wPart = randInt(1, 3);
+            const fPart = [4, 6, 7, 8, 9][randInt(0, 4)];
+            questions.push({
+                type: 'mixed-read',
+                whole: wPart,
+                num: fPart,
+                den: 10,
+                prompt: 'شکل زیر کدام عدد را نشان می‌دهد؟',
+                options: shuffleArray([
+                    mixedHTML(wPart, fPart, 10),
+                    mixedHTML(wPart, 10 - fPart, 10),
+                    mixedHTML(fPart, wPart, 10),
+                    fracHTML(fPart, 10)
+                ]),
+                correctHTML: mixedHTML(wPart, fPart, 10),
+                hint: `اول بشمار چند مستطیل کامل رنگ شده (${toPersian(wPart)} واحد) و بعد بشمار در نوار آخر چند خانه از ۱۰ خانه رنگ شده است!`
+            });
+
+            return shuffleArray(questions);
+        }
+
+        // ایستگاه ۳ (فقط مستطیل و دایره تا با مخرج‌های مختلف سازگار باشند)
+        function generateStation3Questions() {
+            const pairs = [
+                { n1: 1, d1: 2, n2: 2, d2: 4, shape: 'rect' },
+                { n1: 1, d1: 2, n2: 3, d2: 6, shape: 'circle' },
+                { n1: 1, d1: 3, n2: 2, d2: 6, shape: 'rect' },
+                { n1: 2, d1: 3, n2: 4, d2: 6, shape: 'circle' },
+                { n1: 3, d1: 4, n2: 6, d2: 8, shape: 'rect' },
+                { n1: 1, d1: 4, n2: 2, d2: 8, shape: 'circle' },
+                { n1: 2, d1: 5, n2: 4, d2: 10, shape: 'rect' },
+                { n1: 3, d1: 5, n2: 6, d2: 10, shape: 'rect' }
+            ];
+
+            return shuffleArray(pairs).slice(0, 5).map(p => ({
+                type: 'equivalent-paint',
+                shape: p.shape,
+                n1: p.n1,
+                d1: p.d1,
+                n2: p.n2,
+                d2: p.d2,
+                prompt: `شکل دوم را رنگ کن تا تساوی ${fracHTML(p.n1, p.d1, 'text-sky-600')} = ${fracHTML('؟', p.d2, 'text-emerald-600')} کامل شود!`,
+                hint: `شکل اول ${toPersian(p.d1)} قسمت دارد و شکل دوم ${toPersian(p.d2)} قسمت. هر قسمت شکل اول به ${toPersian(p.d2 / p.d1)} قسمت تقسیم شده، پس باید ${toPersian(p.n2)} قسمت را رنگ کنی.`
+            }));
+        }
+
+        // ایستگاه ۴
+        function generateStation4Questions() {
+            const questions = [];
+
+            const dSame = [5, 6, 7, 8][randInt(0, 3)];
+            let a1 = randInt(1, dSame - 2);
+            let a2 = randInt(a1 + 1, dSame - 1);
+            if (Math.random() > 0.5) [a1, a2] = [a2, a1];
+            questions.push({
+                type: 'compare',
+                leftDisplay: fracHTML(a1, dSame, 'text-sky-700 text-2xl sm:text-3xl'),
+                rightDisplay: fracHTML(a2, dSame, 'text-purple-700 text-2xl sm:text-3xl'),
+                visualHelper: { mode: 'frac', n1: a1, d1: dSame, n2: a2, d2: dSame },
+                correctSymbol: a1 > a2 ? '>' : '<',
+                prompt: 'مخرج‌های این دو کسر مساوی هستند! علامت درست را انتخاب کن:',
+                hint: `وقتی مخرج‌ها یکی هستند (${toPersian(dSame)})، کسری بزرگ‌تر است که صورتش بزرگ‌تر باشد!`
+            });
+
+            const nSame = [1, 2][randInt(0, 1)];
+            let m1 = [2, 3, 4][randInt(0, 2)];
+            let m2 = [5, 6, 8][randInt(0, 2)];
+            if (Math.random() > 0.5) [m1, m2] = [m2, m1];
+            questions.push({
+                type: 'compare',
+                leftDisplay: fracHTML(nSame, m1, 'text-sky-700 text-2xl sm:text-3xl'),
+                rightDisplay: fracHTML(nSame, m2, 'text-purple-700 text-2xl sm:text-3xl'),
+                visualHelper: { mode: 'frac', n1: nSame, d1: m1, n2: nSame, d2: m2 },
+                correctSymbol: m1 < m2 ? '>' : '<',
+                prompt: 'صورت‌های این دو کسر مساوی هستند! دقت کن کدام برش بزرگ‌تر است:',
+                hint: 'وقتی صورت‌ها مساوی‌اند، هر چه مخرج کوچک‌تر باشد تکه‌ها بزرگ‌ترند!'
+            });
+
+            const uDen = [4, 5, 6, 8][randInt(0, 3)];
+            const isEqualOne = Math.random() > 0.5;
+            const uNum = isEqualOne ? uDen : randInt(2, uDen - 1);
+            questions.push({
+                type: 'compare',
+                leftDisplay: fracHTML(uNum, uDen, 'text-sky-700 text-2xl sm:text-3xl'),
+                rightDisplay: '<span class="text-2xl sm:text-3xl font-black text-emerald-700">۱ واحد</span>',
+                visualHelper: { mode: 'frac', n1: uNum, d1: uDen, n2: uDen, d2: uDen },
+                correctSymbol: isEqualOne ? '=' : '<',
+                prompt: 'این کسر را با یک واحد کامل (۱) مقایسه کن:',
+                hint: isEqualOne
+                    ? `صورت و مخرج هر دو ${toPersian(uDen)} هستند؛ پس کل شکل رنگ شده و با ۱ مساوی است!`
+                    : 'صورت از مخرج کوچک‌تر است؛ یعنی هنوز همه شکل رنگ نشده و از ۱ واحد کمتر است.'
+            });
+
+            const wSame = randInt(2, 4);
+            let f1 = randInt(1, 4);
+            let f2 = randInt(6, 9);
+            if (Math.random() > 0.5) [f1, f2] = [f2, f1];
+            questions.push({
+                type: 'compare',
+                leftDisplay: mixedHTML(wSame, f1, 10, 'text-sky-700 text-xl sm:text-2xl'),
+                rightDisplay: mixedHTML(wSame, f2, 10, 'text-purple-700 text-xl sm:text-2xl'),
+                visualHelper: { mode: 'mixed', w1: wSame, n1: f1, w2: wSame, n2: f2 },
+                correctSymbol: f1 > f2 ? '>' : '<',
+                prompt: 'ابتدا واحدهای کامل را مقایسه کن و سپس به سراغ کسرها برو:',
+                hint: `واحدهای کامل هر دو طرف برابرند (هر دو ${toPersian(wSame)} واحد دارند)؛ پس کسر ${toPersian(f1)}/۱۰ و ${toPersian(f2)}/۱۰ را مقایسه کن!`
+            });
+
+            const wBig = randInt(3, 5);
+            const wSmall = wBig - 1;
+            const firstIsBig = Math.random() > 0.5;
+            const leftW = firstIsBig ? wBig : wSmall;
+            const leftN = firstIsBig ? randInt(1, 2) : randInt(7, 9);
+            const rightW = firstIsBig ? wSmall : wBig;
+            const rightN = firstIsBig ? randInt(7, 9) : randInt(1, 2);
+            questions.push({
+                type: 'compare',
+                leftDisplay: mixedHTML(leftW, leftN, 10, 'text-sky-700 text-xl sm:text-2xl'),
+                rightDisplay: mixedHTML(rightW, rightN, 10, 'text-purple-700 text-xl sm:text-2xl'),
+                visualHelper: { mode: 'mixed', w1: leftW, n1: leftN, w2: rightW, n2: rightN },
+                correctSymbol: leftW > rightW ? '>' : '<',
+                prompt: 'اول تعداد واحدهای کامل هر دو طرف را بشمار:',
+                hint: `به واحدهای کامل نگاه کن: ${toPersian(wBig)} واحد کامل همیشه از ${toPersian(wSmall)} واحد کامل بیشتر است!`
+            });
+
+            return shuffleArray(questions);
+        }
+
+        // ========== رندر سؤال ==========
+        function renderCurrentQuestion() {
+            const q = gameState.questions[gameState.qIndex];
+            gameState.questionSolved = false;
+            gameState.firstTry = true;
+            gameState.selectedChoice = null;
+
+            document.getElementById('q-current-num').textContent = toPersian(gameState.qIndex + 1);
+            document.getElementById('q-total-num').textContent = toPersian(gameState.questions.length);
+
+            const dotsContainer = document.getElementById('progress-dots');
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < gameState.questions.length; i++) {
+                const dot = document.createElement('span');
+                if (i < gameState.qIndex) {
+                    dot.className = 'w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black shadow-sm';
+                    dot.textContent = '✓';
+                } else if (i === gameState.qIndex) {
+                    dot.className = 'w-8 h-8 rounded-full bg-amber-400 text-slate-900 border-2 border-amber-600 flex items-center justify-center text-xs font-black scale-110 shadow-sm';
+                    dot.textContent = toPersian(i + 1);
+                } else {
+                    dot.className = 'w-7 h-7 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-black';
+                    dot.textContent = toPersian(i + 1);
+                }
+                dotsContainer.appendChild(dot);
+            }
+
+            const fb = document.getElementById('feedback-box');
+            fb.classList.add('hidden');
+            document.getElementById('btn-check-answer').classList.remove('hidden');
+            document.getElementById('btn-next-question').classList.add('hidden');
+
+            document.getElementById('question-prompt').innerHTML = q.prompt;
+            const ws = document.getElementById('question-workspace');
+            ws.innerHTML = '';
+
+            if (q.type === 'place-value') renderPlaceValueWorkspace(ws);
+            else if (q.type === 'mcq') renderMCQWorkspace(ws, q);
+            else if (q.type === 'paint-fraction') renderPaintFractionWorkspace(ws, q);
+            else if (q.type === 'mixed-read') renderMixedReadWorkspace(ws, q);
+            else if (q.type === 'equivalent-paint') renderEquivalentPaintWorkspace(ws, q);
+            else if (q.type === 'compare') renderCompareWorkspace(ws, q);
+        }
+
+        // جدول ارزش مکانی
+        function renderPlaceValueWorkspace(ws) {
+            gameState.placeValues = { thousands: 0, hundreds: 0, tens: 0, ones: 0 };
+            const cols = [
+                { key: 'thousands', label: 'هزارتایی', color: 'bg-purple-500 border-purple-700', textCol: 'text-purple-800' },
+                { key: 'hundreds', label: 'صدتایی', color: 'bg-sky-500 border-sky-700', textCol: 'text-sky-800' },
+                { key: 'tens', label: 'ده‌تایی', color: 'bg-emerald-500 border-emerald-700', textCol: 'text-emerald-800' },
+                { key: 'ones', label: 'یکی', color: 'bg-orange-500 border-orange-700', textCol: 'text-orange-800' }
+            ];
+
+            let html = '<div class="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-2xl" dir="rtl">';
+            cols.forEach(c => {
+                html += `
+                    <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl overflow-hidden flex flex-col items-center shadow-sm">
+                        <div class="w-full ${c.color} text-white font-black text-xs sm:text-sm py-2 text-center border-b-2">
+                            ${c.label}
+                        </div>
+                        <div class="py-3 flex flex-col items-center gap-2">
+                            <button onclick="changePlaceDigit('${c.key}', 1)" class="kid-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 text-emerald-900 font-black text-xl">+</button>
+                            <span id="pv-val-${c.key}" class="text-2xl sm:text-3xl font-black ${c.textCol} my-1">۰</span>
+                            <button onclick="changePlaceDigit('${c.key}', -1)" class="kid-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-rose-100 hover:bg-rose-200 border-2 border-rose-400 text-rose-900 font-black text-xl">-</button>
+                        </div>
+                    </div>`;
+            });
+            html += '</div><p class="text-xs font-bold text-slate-500 mt-3">با دکمه‌های + و - رقم هر ستون را تنظیم کن.</p>';
+            ws.innerHTML = html;
+        }
+
+        function changePlaceDigit(key, delta) {
+            if (gameState.questionSolved) return;
+            playPopSound();
+            let v = gameState.placeValues[key] + delta;
+            if (v > 9) v = 0;
+            if (v < 0) v = 9;
+            gameState.placeValues[key] = v;
+            document.getElementById(`pv-val-${key}`).textContent = toPersian(v);
+        }
+
+        // چندگزینه‌ای
+        function renderMCQWorkspace(ws, q) {
+            let html = '';
+            if (q.visual) {
+                html += `<div class="bg-amber-100 border-2 border-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-2xl mb-4">${q.visual}</div>`;
+            }
+            html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">';
+            q.options.forEach((opt, idx) => {
+                html += `
+                    <button id="mcq-opt-${idx}" onclick="selectMCQOption(${idx})" class="kid-btn bg-slate-50 hover:bg-sky-50 border-2 border-slate-300 rounded-2xl p-3.5 sm:p-4 text-base sm:text-xl font-black text-slate-800 shadow-sm flex items-center justify-center min-h-[68px]">
+                        ${opt}
+                    </button>`;
+            });
+            html += '</div>';
+            ws.innerHTML = html;
+        }
+
+        function selectMCQOption(idx) {
+            if (gameState.questionSolved) return;
+            playPopSound();
+            gameState.selectedChoice = idx;
+            const q = gameState.questions[gameState.qIndex];
+            q.options.forEach((_, i) => {
+                const btn = document.getElementById(`mcq-opt-${i}`);
+                if (i === idx) {
+                    btn.className = 'kid-btn bg-amber-200 border-4 border-amber-500 rounded-2xl p-3.5 sm:p-4 text-base sm:text-xl font-black text-slate-900 shadow-md flex items-center justify-center min-h-[68px] scale-[1.02]';
+                } else {
+                    btn.className = 'kid-btn bg-slate-50 hover:bg-sky-50 border-2 border-slate-300 rounded-2xl p-3.5 sm:p-4 text-base sm:text-xl font-black text-slate-800 shadow-sm flex items-center justify-center min-h-[68px]';
+                }
+            });
+        }
+
+        // ساخت شکل SVG قابل کلیک
+        function buildInteractiveShapeSVG(shapeType, totalParts, paintedArray, clickHandlerName, fillColor, sizeClass = 'w-48 h-48 sm:w-56 sm:h-56') {
+            const emptyColor = '#ffffff';
+            let innerSVG = '';
+
+            if (shapeType === 'rect') {
+                const w = 280;
+                const h = 110;
+                const colW = w / totalParts;
+                for (let i = 0; i < totalParts; i++) {
+                    const fill = paintedArray[i] ? fillColor : emptyColor;
+                    const clickAttr = clickHandlerName ? `onclick="${clickHandlerName}(${i})"` : '';
+                    innerSVG += `<rect x="${10 + i * colW}" y="15" width="${colW}" height="${h}" fill="${fill}" stroke="#334155" stroke-width="3" class="${clickHandlerName ? 'svg-slice' : ''}" ${clickAttr} />`;
+                }
+                return `<svg viewBox="0 0 300 140" class="w-64 sm:w-80 h-auto drop-shadow-sm">${innerSVG}</svg>`;
+            }
+
+            if (shapeType === 'circle') {
+                const cx = 100, cy = 100, r = 86;
+                for (let i = 0; i < totalParts; i++) {
+                    const a1 = (i * 360 / totalParts - 90) * Math.PI / 180;
+                    const a2 = ((i + 1) * 360 / totalParts - 90) * Math.PI / 180;
+                    const x1 = (cx + r * Math.cos(a1)).toFixed(2);
+                    const y1 = (cy + r * Math.sin(a1)).toFixed(2);
+                    const x2 = (cx + r * Math.cos(a2)).toFixed(2);
+                    const y2 = (cy + r * Math.sin(a2)).toFixed(2);
+                    const largeArc = (360 / totalParts) > 180 ? 1 : 0;
+                    const fill = paintedArray[i] ? fillColor : emptyColor;
+                    const clickAttr = clickHandlerName ? `onclick="${clickHandlerName}(${i})"` : '';
+                    innerSVG += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${fill}" stroke="#334155" stroke-width="3" stroke-linejoin="round" class="${clickHandlerName ? 'svg-slice' : ''}" ${clickAttr} />`;
+                }
+                return `<svg viewBox="0 0 200 200" class="${sizeClass} drop-shadow-sm">${innerSVG}</svg>`;
+            }
+
+            if (shapeType === 'hex') {
+                const cx = 100, cy = 100, r = 88;
+                for (let i = 0; i < 6; i++) {
+                    const a1 = (i * 60 - 90) * Math.PI / 180;
+                    const a2 = ((i + 1) * 60 - 90) * Math.PI / 180;
+                    const x1 = (cx + r * Math.cos(a1)).toFixed(2);
+                    const y1 = (cy + r * Math.sin(a1)).toFixed(2);
+                    const x2 = (cx + r * Math.cos(a2)).toFixed(2);
+                    const y2 = (cy + r * Math.sin(a2)).toFixed(2);
+                    const fill = paintedArray[i] ? fillColor : emptyColor;
+                    const clickAttr = clickHandlerName ? `onclick="${clickHandlerName}(${i})"` : '';
+                    innerSVG += `<polygon points="${cx},${cy} ${x1},${y1} ${x2},${y2}" fill="${fill}" stroke="#334155" stroke-width="3" stroke-linejoin="round" class="${clickHandlerName ? 'svg-slice' : ''}" ${clickAttr} />`;
+                }
+                return `<svg viewBox="0 0 200 200" class="${sizeClass} drop-shadow-sm">${innerSVG}</svg>`;
+            }
+
+            return '';
+        }
+
+        // ایستگاه ۲: رنگ‌آمیزی کسر
+        function renderPaintFractionWorkspace(ws, q) {
+            gameState.paintedSlices = new Array(q.totalSlices).fill(false);
+            ws.innerHTML = `
+                <div id="paint-shape-container" class="flex flex-col items-center">
+                    ${buildInteractiveShapeSVG(q.shape, q.totalSlices, gameState.paintedSlices, 'togglePaintSlice', '#38bdf8')}
+                </div>
+                <div class="mt-3 bg-slate-100 px-4 py-1.5 rounded-full text-xs sm:text-sm font-black text-slate-700">
+                    قسمت‌های رنگ‌شده: <span id="painted-counter" class="text-sky-700 text-base">۰</span> از ${toPersian(q.totalSlices)}
+                </div>`;
+        }
+
+        function togglePaintSlice(idx) {
+            if (gameState.questionSolved) return;
+            playPopSound();
+            const q = gameState.questions[gameState.qIndex];
+            gameState.paintedSlices[idx] = !gameState.paintedSlices[idx];
+            document.getElementById('paint-shape-container').innerHTML = buildInteractiveShapeSVG(q.shape, q.totalSlices, gameState.paintedSlices, 'togglePaintSlice', '#38bdf8');
+            const count = gameState.paintedSlices.filter(Boolean).length;
+            document.getElementById('painted-counter').textContent = toPersian(count);
+        }
+
+        // ایستگاه ۲: خواندن عدد مخلوط
+        function renderMixedReadWorkspace(ws, q) {
+            let blocksHTML = '<div class="flex flex-wrap items-center justify-center gap-3 mb-4 bg-amber-50 p-3.5 rounded-2xl border-2 border-amber-200">';
+            for (let w = 0; w < q.whole; w++) {
+                blocksHTML += '<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-emerald-500 border-[3px] border-emerald-700 text-white font-black text-xs flex items-center justify-center shadow-sm">۱ واحد</div>';
+            }
+
+            let stripCells = '';
+            for (let i = 0; i < 10; i++) {
+                stripCells += `<div class="w-4 sm:w-5 h-14 sm:h-16 border-l border-slate-500 ${i < q.num ? 'bg-sky-400' : 'bg-white'}"></div>`;
+            }
+            blocksHTML += `<div class="flex border-[3px] border-slate-600 rounded-xl overflow-hidden shadow-sm">${stripCells}</div></div>`;
+
+            let optsHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">';
+            q.options.forEach((opt, idx) => {
+                optsHTML += `
+                    <button id="mcq-opt-${idx}" onclick="selectMCQOption(${idx})" class="kid-btn bg-slate-50 hover:bg-sky-50 border-2 border-slate-300 rounded-2xl p-3 text-base sm:text-lg font-black text-slate-800 shadow-sm flex items-center justify-center min-h-[64px]">
+                        ${opt}
+                    </button>`;
+            });
+            optsHTML += '</div>';
+            ws.innerHTML = blocksHTML + optsHTML;
+        }
+
+        // ایستگاه ۳: کسرهای مساوی
+        function renderEquivalentPaintWorkspace(ws, q) {
+            const fixedArr = new Array(q.d1).fill(false).map((_, i) => i < q.n1);
+            gameState.paintedSlices = new Array(q.d2).fill(false);
+
+            ws.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 items-center w-full max-w-2xl">
+                    <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3 flex flex-col items-center">
+                        <span class="text-xs font-black text-sky-800 mb-2">شکل اول: ${fracHTML(q.n1, q.d1, 'text-sky-700')}</span>
+                        ${buildInteractiveShapeSVG(q.shape, q.d1, fixedArr, null, '#0ea5e9', 'w-40 h-40 sm:w-44 sm:h-44')}
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 flex flex-col items-center">
+                        <span class="text-xs font-black text-emerald-800 mb-2">شکل دوم (تو رنگ کن): <span id="eq-live-frac">${fracHTML(0, q.d2, 'text-emerald-700')}</span></span>
+                        <div id="eq-paint-container">
+                            ${buildInteractiveShapeSVG(q.shape, q.d2, gameState.paintedSlices, 'toggleEqSlice', '#10b981', 'w-40 h-40 sm:w-44 sm:h-44')}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function toggleEqSlice(idx) {
+            if (gameState.questionSolved) return;
+            playPopSound();
+            const q = gameState.questions[gameState.qIndex];
+            gameState.paintedSlices[idx] = !gameState.paintedSlices[idx];
+            document.getElementById('eq-paint-container').innerHTML = buildInteractiveShapeSVG(q.shape, q.d2, gameState.paintedSlices, 'toggleEqSlice', '#10b981', 'w-40 h-40 sm:w-44 sm:h-44');
+            const cnt = gameState.paintedSlices.filter(Boolean).length;
+            document.getElementById('eq-live-frac').innerHTML = fracHTML(cnt, q.d2, 'text-emerald-700');
+        }
+
+        // ایستگاه ۴: مقایسه
+        function renderCompareWorkspace(ws, q) {
+            let helperHTML = '';
+            const h = q.visualHelper;
+            if (h.mode === 'frac') {
+                const arr1 = new Array(h.d1).fill(false).map((_, i) => i < h.n1);
+                const arr2 = new Array(h.d2).fill(false).map((_, i) => i < h.n2);
+                helperHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl mb-4 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <div class="flex flex-col items-center">${buildInteractiveShapeSVG('rect', h.d1, arr1, null, '#0ea5e9')}</div>
+                        <div class="flex flex-col items-center">${buildInteractiveShapeSVG('rect', h.d2, arr2, null, '#a855f7')}</div>
+                    </div>`;
+            } else if (h.mode === 'mixed') {
+                const buildMiniMixed = (w, n, col) => {
+                    let s = '<div class="flex flex-wrap items-center justify-center gap-1.5">';
+                    for (let i = 0; i < w; i++) {
+                        s += `<div class="w-8 h-8 rounded-lg ${col} border-2 border-slate-600 text-white text-[10px] font-black flex items-center justify-center">۱</div>`;
+                    }
+                    let cells = '';
+                    for (let j = 0; j < 10; j++) {
+                        cells += `<div class="w-2.5 h-8 border-l border-slate-400 ${j < n ? col : 'bg-white'}"></div>`;
+                    }
+                    s += `<div class="flex border-2 border-slate-600 rounded-lg overflow-hidden">${cells}</div></div>`;
+                    return s;
+                };
+                helperHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl mb-4 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <div class="flex flex-col items-center">${buildMiniMixed(h.w1, h.n1, 'bg-sky-500')}</div>
+                        <div class="flex flex-col items-center">${buildMiniMixed(h.w2, h.n2, 'bg-purple-500')}</div>
+                    </div>`;
+            }
+
+            ws.innerHTML = `
+                ${helperHTML}
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 w-full max-w-2xl">
+                    <div class="bg-white px-4 py-2 rounded-2xl border-2 border-sky-300 shadow-sm">${q.leftDisplay}</div>
+                    <div class="flex items-center gap-2">
+                        <button id="cmp-btn-gt" onclick="selectCompareSymbol('>')" class="kid-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border-[3px] border-slate-400 font-black text-2xl sm:text-3xl text-slate-800 shadow-sm">&gt;</button>
+                        <button id="cmp-btn-eq" onclick="selectCompareSymbol('=')" class="kid-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border-[3px] border-slate-400 font-black text-2xl sm:text-3xl text-slate-800 shadow-sm">=</button>
+                        <button id="cmp-btn-lt" onclick="selectCompareSymbol('<')" class="kid-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border-[3px] border-slate-400 font-black text-2xl sm:text-3xl text-slate-800 shadow-sm">&lt;</button>
+                    </div>
+                    <div class="bg-white px-4 py-2 rounded-2xl border-2 border-purple-300 shadow-sm">${q.rightDisplay}</div>
+                </div>`;
+        }
+
+        function selectCompareSymbol(sym) {
+            if (gameState.questionSolved) return;
+            playPopSound();
+            gameState.selectedChoice = sym;
+            const map = { '>': 'cmp-btn-gt', '=': 'cmp-btn-eq', '<': 'cmp-btn-lt' };
+            Object.entries(map).forEach(([s, id]) => {
+                const btn = document.getElementById(id);
+                if (s === sym) {
+                    btn.className = 'kid-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-400 border-4 border-amber-600 font-black text-2xl sm:text-3xl text-slate-950 shadow-md scale-110';
+                } else {
+                    btn.className = 'kid-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border-2 border-slate-400 font-black text-2xl sm:text-3xl text-slate-800 shadow-sm';
+                }
+            });
+        }
+
+        // ========== بررسی پاسخ ==========
+        function checkCurrentAnswer() {
+            if (gameState.questionSolved) return;
+            const q = gameState.questions[gameState.qIndex];
+            let isCorrect = false;
+            let incompleteMsg = null;
+
+            if (q.type === 'place-value') {
+                const pv = gameState.placeValues;
+                isCorrect = (
+                    pv.thousands === q.target.thousands &&
+                    pv.hundreds === q.target.hundreds &&
+                    pv.tens === q.target.tens &&
+                    pv.ones === q.target.ones
+                );
+            } else if (q.type === 'mcq' || q.type === 'mixed-read') {
+                if (gameState.selectedChoice === null) {
+                    incompleteMsg = 'اول روی یکی از گزینه‌ها بزن تا انتخاب شود!';
+                } else {
+                    const chosen = q.options[gameState.selectedChoice];
+                    isCorrect = q.correctHTML ? (chosen === q.correctHTML) : (chosen === q.correct);
+                }
+            } else if (q.type === 'paint-fraction') {
+                isCorrect = (gameState.paintedSlices.filter(Boolean).length === q.targetCount);
+            } else if (q.type === 'equivalent-paint') {
+                isCorrect = (gameState.paintedSlices.filter(Boolean).length === q.n2);
+            } else if (q.type === 'compare') {
+                if (gameState.selectedChoice === null) {
+                    incompleteMsg = 'اول یکی از علامت‌های < ، = یا > را انتخاب کن!';
+                } else {
+                    isCorrect = (gameState.selectedChoice === q.correctSymbol);
+                }
+            }
+
+            const fb = document.getElementById('feedback-box');
+            const card = document.getElementById('question-card');
+
+            if (incompleteMsg) {
+                playTryAgainSound();
+                fb.className = 'rounded-2xl p-3.5 text-center font-black text-sm sm:text-base bg-amber-100 border-2 border-amber-400 text-amber-950 animate-pop';
+                fb.textContent = `☝️ ${incompleteMsg}`;
+                fb.classList.remove('hidden');
+                return;
+            }
+
+            if (isCorrect) {
+                gameState.questionSolved = true;
+                playSuccessSound();
+
+                gameState.stationScore++;
+                document.getElementById('station-score-live').textContent = toPersian(gameState.stationScore);
+                const starIcon = document.getElementById('header-star-icon');
+                starIcon.classList.remove('star-bounce');
+                void starIcon.offsetWidth;
+                starIcon.classList.add('star-bounce');
+
+                const praises = [
+                    '🌟 آفرین! کاملاً درست جواب دادی و یک ستاره طلایی گرفتی!',
+                    '👏 هزار آفرین قهرمان! خیلی عالی بود!',
+                    '🎉 فوق‌العاده است! جواب کاملاً درسته!',
+                    '⭐ باریکلا باهوش! یک ستاره به امتیازت اضافه شد!'
+                ];
+                fb.className = 'rounded-2xl p-3.5 sm:p-4 text-center font-black text-sm sm:text-lg bg-emerald-100 border-[3px] border-emerald-500 text-emerald-900 animate-pop';
+                fb.textContent = praises[randInt(0, praises.length - 1)];
+                fb.classList.remove('hidden');
+
+                document.getElementById('btn-check-answer').classList.add('hidden');
+                const nextBtn = document.getElementById('btn-next-question');
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerHTML = gameState.qIndex === gameState.questions.length - 1
+                    ? '<span>مشاهده کارنامه و ستاره‌ها 🏆</span>'
+                    : '<span>سؤال بعدی ◀</span>';
+            } else {
+                gameState.firstTry = false;
+                playTryAgainSound();
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+
+                fb.className = 'rounded-2xl p-3.5 sm:p-4 text-center font-bold text-xs sm:text-base bg-rose-50 border-2 border-rose-400 text-rose-900 animate-pop';
+                fb.innerHTML = `💡 <strong>راهنمایی:</strong> ${q.hint} <br><span class="text-xs text-rose-700 font-black">دوباره امتحان کن، تو می‌تونی!</span>`;
+                fb.classList.remove('hidden');
+            }
+        }
+
+        function loadNextQuestion() {
+            playPopSound();
+            if (gameState.qIndex + 1 < gameState.questions.length) {
+                gameState.qIndex++;
+                renderCurrentQuestion();
+            } else {
+                showReportCard();
+            }
+        }
+
+        // ========== کارنامه ==========
+        function showReportCard() {
+            playVictoryFanfare();
+            const st = gameState.currentStation;
+            if (gameState.stationScore > gameState.stationBest[st]) {
+                gameState.stationBest[st] = gameState.stationScore;
+            }
+            updateHeaderStars();
+
+            document.getElementById('play-screen').classList.add('hidden');
+            document.getElementById('report-screen').classList.remove('hidden');
+
+            document.getElementById('report-station-name').textContent = stationNames[st];
+            document.getElementById('report-score-text').textContent = toPersian(gameState.stationScore);
+
+            const starsRow = document.getElementById('report-stars-row');
+            starsRow.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const span = document.createElement('span');
+                span.textContent = i < gameState.stationScore ? '⭐' : '☆';
+                span.className = i < gameState.stationScore ? 'text-amber-400 drop-shadow-sm' : 'text-slate-300';
+                starsRow.appendChild(span);
+            }
+
+            const titleEl = document.getElementById('report-title');
+            const trophyEl = document.getElementById('report-trophy');
+            if (gameState.stationScore === 5) {
+                trophyEl.textContent = '🏆';
+                titleEl.textContent = 'فوق‌العاده! ۵ ستاره کامل گرفتی قهرمان!';
+            } else if (gameState.stationScore >= 3) {
+                trophyEl.textContent = '🥇';
+                titleEl.textContent = 'آفرین! ایستگاه را با موفقیت تمام کردی!';
+            } else {
+                trophyEl.textContent = '🌟';
+                titleEl.textContent = 'تلاشت عالی بود! دوباره تمرین کن تا ۵ ستاره بگیری!';
+            }
+        }
+    </script>
+</body>
+</html>
